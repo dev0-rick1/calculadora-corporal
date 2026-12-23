@@ -1,0 +1,787 @@
+/* CORES */
+:root {
+  --uva: #43204f;
+  --uva-escura: #2f1439;
+  --fita: #ffd23c;
+  --fita-sombra: #e3ad12;
+  --vermelho: #c8202f;
+  --tinta: #27182d;
+  --suave: #66556d;
+  --linha: #d9cfdd;
+  --fundo: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  background: var(--fundo);
+  color: var(--tinta);
+  font-family: "Outfit", "Segoe UI", Arial, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  overflow-x: clip;
+}
+
+.largura {
+  width: min(70rem, 100% - 2rem);
+  margin-inline: auto;
+}
+
+h1,
+h2 {
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--vermelho);
+  outline-offset: 2px;
+}
+
+/* TOPO */
+.topo {
+  padding: 2.5rem 0;
+  background: var(--uva);
+  color: #fff;
+}
+
+.topo :focus-visible {
+  outline-color: var(--fita);
+}
+
+.topo-conteudo {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 3.5rem;
+  align-items: center;
+}
+
+.chamada h1 {
+  font-size: clamp(3.25rem, 8vw, 6rem);
+  font-weight: 700;
+}
+
+.chamada p {
+  max-width: 26rem;
+  margin: 1.25rem 0 1.75rem;
+  font-size: 1.2rem;
+}
+
+.chamada .privado {
+  margin: 1rem 0 0;
+  color: #dccbe2;
+  font-size: 1rem;
+}
+
+.botao,
+.botao-claro {
+  min-height: 3rem;
+  padding: 0.6rem 1.4rem;
+  border: 0;
+  border-radius: 0.4rem;
+  font-weight: 600;
+}
+
+.botao {
+  background: var(--uva);
+  color: #fff;
+}
+
+.botao:hover {
+  background: var(--uva-escura);
+}
+
+.botao:disabled {
+  background: #8d7a95;
+  cursor: not-allowed;
+}
+
+.botao-claro {
+  border: 2px solid var(--fita);
+  background: transparent;
+  color: var(--fita);
+}
+
+.botao-claro:hover {
+  background: var(--fita);
+  color: var(--tinta);
+}
+
+/* FORMULÁRIO */
+form {
+  display: grid;
+  gap: 1rem;
+  padding: 1.75rem;
+  border-radius: 0.6rem;
+  background: #fff;
+  color: var(--tinta);
+}
+
+form :focus-visible {
+  outline-color: var(--vermelho);
+}
+
+.sexo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  border: 0;
+}
+
+.sexo legend {
+  margin-bottom: 0.25rem;
+  font-weight: 500;
+}
+
+.sexo label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+}
+
+.sexo input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--uva);
+}
+
+.campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: 1rem;
+}
+
+.campo label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 500;
+}
+
+.campo input,
+.campo select {
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.4rem 0.75rem;
+  border: 1.5px solid #8d7a95;
+  border-radius: 0.4rem;
+  background: #fff;
+}
+
+.campo input::placeholder {
+  color: #87778e;
+}
+
+.campo [aria-invalid="true"] {
+  border-color: var(--vermelho);
+  background: #fff1f1;
+}
+
+.ajuda {
+  color: var(--suave);
+  font-size: 0.975rem;
+}
+
+.erro {
+  color: var(--vermelho);
+  font-weight: 500;
+}
+
+.erro:empty {
+  display: none;
+}
+
+/* FITA MÉTRICA */
+.imc {
+  padding-top: 1.75rem;
+}
+
+.leitura {
+  text-align: center;
+}
+
+.leitura-numero {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.leitura-numero strong {
+  font-size: clamp(4rem, 12vw, 6.5rem);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+
+#imc-texto {
+  margin-top: 0.5rem;
+  font-size: 1.2rem;
+}
+
+.fita {
+  position: relative;
+  height: 7rem;
+  margin-top: 1.75rem;
+  overflow: hidden;
+  border-bottom: 5px solid var(--fita-sombra);
+  background: var(--fita);
+}
+
+#fita {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 100%;
+  transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+#fita line {
+  stroke: var(--tinta);
+  stroke-width: 2;
+}
+
+#fita text {
+  fill: var(--tinta);
+  font-size: 26px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+#fita .limite {
+  stroke: var(--vermelho);
+  stroke-width: 4;
+}
+
+#fita .nome {
+  fill: #a01522;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.ponteiro {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 4px;
+  margin-left: -2px;
+  background: var(--uva);
+}
+
+.ponteiro::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  border: 0.8rem solid transparent;
+  border-top-color: var(--uva);
+  transform: translateX(-50%);
+}
+
+/* Quanto falta para mudar de faixa: menos à esquerda, mais à direita, como na fita */
+.mudancas {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-top: 1rem;
+}
+
+.mudancas strong {
+  display: block;
+  font-size: 1.4rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+#mais {
+  margin-left: auto;
+  text-align: right;
+}
+
+/* RESULTADOS */
+.resultados {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.5rem 4rem;
+  padding: 3.5rem 0;
+}
+
+.destaque {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.destaque strong {
+  font-size: 3.5rem;
+  line-height: 1.1;
+}
+
+.barra {
+  height: 3rem;
+  margin: 1rem 0 0.5rem;
+  border-radius: 0.3rem;
+  background: var(--uva);
+  overflow: hidden;
+}
+
+.barra span {
+  display: block;
+  height: 100%;
+  border-right: 3px solid #fff;
+  background: var(--fita);
+}
+
+.comentarios {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+
+.comentarios h3 {
+  margin: 0.5rem 0 0.1rem;
+  font-size: 1.4rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.deficit {
+  margin-top: 2rem;
+}
+
+.deficit h2 {
+  margin-bottom: 0.6rem;
+}
+
+.deficit ul {
+  margin: 0.5rem 0;
+  padding-left: 1.2rem;
+}
+
+#sem-gordura {
+  margin-top: 1rem;
+  color: var(--suave);
+}
+
+.numeros div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 1rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.numeros div:first-child {
+  padding-top: 0;
+}
+
+.numeros strong {
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+
+.salvar {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem;
+}
+
+.salvar p {
+  align-self: center;
+}
+
+/* HISTÓRICO */
+.historico {
+  padding: 3.5rem 0;
+  background: #f6f0f8;
+}
+
+.historico-topo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.abas {
+  display: flex;
+  border: 1.5px solid var(--uva);
+  border-radius: 0.4rem;
+  overflow: hidden;
+}
+
+.abas button {
+  min-height: 2.75rem;
+  padding: 0 1.1rem;
+  border: 0;
+  background: transparent;
+  color: var(--uva);
+  font-weight: 500;
+}
+
+.abas button:focus-visible {
+  outline-offset: -4px;
+}
+
+.abas [aria-pressed="true"] {
+  background: var(--uva);
+  color: #fff;
+}
+
+.nota-exemplo {
+  margin-bottom: 1rem;
+}
+
+.nota-exemplo button,
+.acoes button,
+td button {
+  min-height: 2.75rem;
+  border: 0;
+  background: none;
+  color: var(--uva);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+#grafico {
+  display: block;
+  width: 100%;
+  height: 18rem;
+  margin-bottom: 1.5rem;
+}
+
+#grafico .grade {
+  stroke: #d5c6da;
+}
+
+#grafico .linha {
+  fill: none;
+  stroke: var(--uva);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+#grafico circle {
+  fill: var(--fita);
+  stroke: var(--uva);
+  stroke-width: 3;
+}
+
+#grafico text {
+  fill: var(--suave);
+  font-size: 14px;
+}
+
+#grafico .valor {
+  fill: var(--tinta);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 0.35rem 0.5rem 0.35rem 0;
+  border-bottom: 1px solid #d5c6da;
+  text-align: left;
+}
+
+th {
+  font-weight: 500;
+  color: var(--suave);
+}
+
+td:last-child {
+  padding-right: 0;
+  text-align: right;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin-top: 0.75rem;
+}
+
+/* O QUE CADA FAIXA PODE CAUSAR */
+.faixas {
+  padding: 3.5rem 0;
+}
+
+.faixas > p {
+  margin: 0.5rem 0 1.25rem;
+}
+
+/* Os botões formam um pedaço de fita métrica */
+.faixas-botoes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 5px solid var(--fita-sombra);
+  background:
+    repeating-linear-gradient(90deg, var(--tinta) 0 2px, transparent 2px 1.25rem) top / 100% 0.6rem no-repeat,
+    var(--fita);
+}
+
+.faixas-botoes button {
+  min-height: 4.5rem;
+  padding: 1rem 0.5rem 0.4rem;
+  border: 0;
+  background: transparent;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.faixas-botoes button + button {
+  border-left: 3px solid var(--vermelho);
+}
+
+.faixas-botoes [aria-pressed="true"] {
+  background: var(--uva);
+  color: #fff;
+}
+
+.sua-faixa {
+  min-height: 1.5rem;
+  margin-top: 1rem;
+  color: var(--vermelho);
+  font-weight: 500;
+}
+
+.faixa-resumo {
+  margin: 0.25rem 0 1.5rem;
+  font-size: 1.35rem;
+  line-height: 1.35;
+}
+
+.faixa-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1.25rem 2.5rem;
+  list-style: none;
+}
+
+.faixa-lista strong {
+  display: block;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+/* CURIOSIDADES */
+.curiosidades {
+  padding: 3.5rem 0;
+  background: var(--uva-escura);
+  color: #fff;
+}
+
+.curiosidades h2 + p {
+  margin-top: 0.5rem;
+}
+
+.planetas {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: end;
+  gap: 1.5rem 1rem;
+  margin: 2rem 0 1.25rem;
+  text-align: center;
+}
+
+.planetas strong {
+  display: block;
+  margin-top: 1rem;
+  font-size: clamp(1.4rem, 3.5vw, 2.25rem);
+  line-height: 1.1;
+}
+
+.astro {
+  display: block;
+  margin-inline: auto;
+  border-radius: 50%;
+  aspect-ratio: 1;
+}
+
+.lua {
+  width: 3rem;
+  background:
+    radial-gradient(circle at 65% 35%, #b3adbb 0 13%, transparent 14%),
+    radial-gradient(circle at 35% 65%, #b3adbb 0 17%, transparent 18%),
+    #dcd7e2;
+}
+
+.marte {
+  width: 4.25rem;
+  background:
+    radial-gradient(32% 12% at 50% 5%, #ffe9dc 0 98%, transparent),
+    radial-gradient(ellipse at 60% 60%, #a8431f 0 24%, transparent 25%),
+    #d9683a;
+}
+
+.terra {
+  width: 6rem;
+  background:
+    radial-gradient(ellipse at 30% 35%, #4fa35a 0 22%, transparent 23%),
+    radial-gradient(ellipse at 70% 65%, #4fa35a 0 20%, transparent 21%),
+    #2f7fc4;
+}
+
+.jupiter {
+  width: min(10rem, 100%);
+  background:
+    radial-gradient(ellipse at 68% 66%, #b8482b 0 9%, transparent 10%),
+    linear-gradient(#e8cda6 0 18%, #b98256 18% 30%, #f0dcbc 30% 46%, #c4946a 46% 58%, #e8cda6 58% 74%, #a97248 74% 84%, #d9b98f 84%);
+}
+
+.fatos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem 3rem;
+  margin-top: 3rem;
+}
+
+.fatos h3 {
+  margin-bottom: 0.35rem;
+  color: var(--fita);
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* FÓRMULAS */.contas {
+  padding: 3.5rem 0 2rem;
+}
+
+.contas dl {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem 2.5rem;
+  margin: 1.25rem 0 1.75rem;
+}
+
+.contas dt {
+  font-weight: 600;
+}
+
+.fontes {
+  margin-bottom: 1.25rem;
+}
+
+.fontes a {
+  color: var(--uva);
+}
+
+.cuidado {
+  max-width: 44rem;
+  padding: 1rem 1.25rem;
+  background: var(--fita);
+}
+
+.rodape {
+  padding: 1rem 0 2.5rem;
+}
+
+.rodape a {
+  color: var(--uva);
+}
+
+.escondido {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* TELAS MENORES */
+@media (max-width: 52rem) {
+  .topo {
+    padding: 2.25rem 0;
+  }
+
+  .topo-conteudo,
+  .resultados,
+  .contas dl {
+    grid-template-columns: 1fr;
+  }
+
+  .topo-conteudo {
+    gap: 2rem;
+  }
+
+  form {
+    padding: 1.25rem;
+  }
+
+  .resultados,
+  .historico {
+    padding: 2.5rem 0;
+  }
+}
+
+@media (max-width: 40rem) {
+  .faixas,
+  .curiosidades {
+    padding: 2.5rem 0;
+  }
+
+  .faixas-botoes,
+  .planetas {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .faixas-botoes button:nth-child(3) {
+    border-left: 0;
+  }
+
+  .fatos {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 30rem) {  th,
+  td {
+    font-size: 0.95rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #fita {
+    transition: none;
+  }
+}

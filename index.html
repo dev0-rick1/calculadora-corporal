@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Na medida | Calculadora corporal</title>
+  <meta name="description" content="Calcule IMC, percentual de gordura, massa magra e gasto de calorias, e acompanhe a evolução em um gráfico.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Na medida | Calculadora corporal">
+  <meta property="og:description" content="Calcule IMC, percentual de gordura, massa magra e gasto de calorias, e acompanhe a evolução em um gráfico.">
+  <meta property="og:url" content="https://dev0-rick1.github.io/calculadora-corporal/">
+  <meta property="og:image" content="https://dev0-rick1.github.io/calculadora-corporal/previa.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css">
+  <script src="contas.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+  <!-- TÍTULO E FORMULÁRIO -->
+  <header class="topo">
+    <div class="largura topo-conteudo">
+      <div class="chamada">
+        <h1>Na medida</h1>
+        <p>
+          Calcule IMC, percentual de gordura, massa magra e gasto de calorias.
+          Salve os resultados e veja sua evolução no gráfico.
+        </p>
+        <button class="botao-claro" type="button" id="ver-exemplo">Ver com dados de exemplo</button>
+        <p class="privado">Seus dados ficam só neste navegador. Nada é enviado.</p>
+      </div>
+
+      <form id="formulario" novalidate>
+        <fieldset class="sexo">
+          <legend>Sexo (muda as fórmulas)</legend>
+          <label><input type="radio" name="sexo" value="M" checked> Masculino</label>
+          <label><input type="radio" name="sexo" value="F"> Feminino</label>
+        </fieldset>
+
+        <div class="campos">
+          <div class="campo">
+            <label for="idade">Idade</label>
+            <input id="idade" inputmode="numeric" autocomplete="off" placeholder="anos">
+          </div>
+          <div class="campo">
+            <label for="peso">Peso (kg)</label>
+            <input id="peso" inputmode="decimal" autocomplete="off" placeholder="72,5">
+          </div>
+          <div class="campo">
+            <label for="altura">Altura (cm)</label>
+            <input id="altura" inputmode="decimal" autocomplete="off" placeholder="175">
+          </div>
+        </div>
+
+        <div class="campo">
+          <label for="atividade">Atividade física</label>
+          <select id="atividade">
+            <option value="1.2">Quase nenhuma</option>
+            <option value="1.375">Leve, 1 a 3 dias por semana</option>
+            <option value="1.55">Moderada, 3 a 5 dias por semana</option>
+            <option value="1.725">Intensa, 6 a 7 dias por semana</option>
+            <option value="1.9">Muito intensa, treino pesado ou trabalho braçal</option>
+          </select>
+        </div>
+
+        <p class="ajuda" id="ajuda-medidas">
+          Para o percentual de gordura, meça com uma fita (opcional):
+        </p>
+        <div class="campos" aria-describedby="ajuda-medidas">
+          <div class="campo">
+            <label for="pescoco">Pescoço (cm)</label>
+            <input id="pescoco" inputmode="decimal" autocomplete="off">
+          </div>
+          <div class="campo">
+            <label for="cintura">Cintura (cm)</label>
+            <input id="cintura" inputmode="decimal" autocomplete="off">
+          </div>
+          <div class="campo" id="campo-quadril" hidden>
+            <label for="quadril">Quadril (cm)</label>
+            <input id="quadril" inputmode="decimal" autocomplete="off">
+          </div>
+        </div>
+        <p class="ajuda" id="como-medir"></p>
+
+        <p class="erro" id="erro" role="alert"></p>
+        <button class="botao" type="submit">Calcular</button>
+      </form>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- FITA MÉTRICA DO IMC -->
+    <section class="imc" id="resultado" aria-live="polite">
+      <div class="largura leitura">
+        <p class="leitura-numero" id="leitura-numero" hidden><span>IMC</span> <strong id="imc"></strong></p>
+        <p id="imc-texto">Preencha os dados e a fita mostra onde você está.</p>
+      </div>
+      <div class="fita" aria-hidden="true">
+        <svg id="fita"></svg>
+        <span class="ponteiro"></span>
+      </div>
+      <div class="largura mudancas" id="mudancas" hidden>
+        <p id="menos"><strong></strong> <span></span></p>
+        <p id="mais"><strong></strong> <span></span></p>
+      </div>
+    </section>
+
+    <!-- OUTROS RESULTADOS -->
+    <section class="largura resultados" id="resultados" hidden>
+      <div class="composicao">
+        <h2>Gordura e massa magra</h2>
+        <div id="com-gordura">
+          <p class="destaque"><strong id="gordura"></strong> <span>de gordura no corpo</span></p>
+          <div class="barra" aria-hidden="true"><span id="barra-gordura"></span></div>
+          <div class="comentarios">
+            <div>
+              <p><b id="kg-gordura"></b> de gordura</p>
+              <h3 id="gordura-faixa"></h3>
+              <p id="gordura-texto"></p>
+            </div>
+            <div>
+              <p><b id="kg-magra"></b> de massa magra</p>
+              <h3 id="magra-faixa"></h3>
+              <p id="magra-texto"></p>
+            </div>
+          </div>
+        </div>
+        <p id="sem-gordura">Preencha as medidas da fita no formulário para ver esta parte.</p>
+      </div>
+
+      <div>
+        <dl class="numeros">
+          <div>
+            <dt>Gasto em repouso</dt>
+            <dd><strong id="repouso"></strong> kcal por dia</dd>
+          </div>
+          <div>
+            <dt>Gasto com a sua rotina</dt>
+            <dd><strong id="rotina"></strong> kcal por dia</dd>
+          </div>
+          <div>
+            <dt>Peso na faixa adequada do IMC</dt>
+            <dd><strong id="faixa-peso"></strong> kg</dd>
+          </div>
+        </dl>
+
+        <div class="deficit">
+          <h2>Déficit calórico</h2>
+          <p id="deficit-resumo"></p>
+          <ul id="deficit-opcoes">
+            <li><b>Pela comida:</b> <span id="deficit-comida"></span></li>
+            <li><b>Pelo exercício:</b> <span id="deficit-exercicio"></span></li>
+          </ul>
+          <p id="deficit-aviso"></p>
+        </div>
+      </div>
+
+      <div class="salvar" id="area-salvar">
+        <div class="campo">
+          <label for="data">Data da medição</label>
+          <input type="date" id="data">
+        </div>
+        <button class="botao" type="button" id="salvar">Salvar no histórico</button>
+        <p id="aviso-salvo" role="status"></p>
+      </div>
+    </section>
+
+    <!-- HISTÓRICO -->
+    <section class="historico">
+      <div class="largura">
+        <div class="historico-topo">
+          <h2>Histórico</h2>
+          <div class="abas" role="group" aria-label="Dado mostrado no gráfico">
+            <button type="button" data-dado="peso" aria-pressed="true">Peso</button>
+            <button type="button" data-dado="imc" aria-pressed="false">IMC</button>
+            <button type="button" data-dado="gordura" aria-pressed="false">Gordura</button>
+          </div>
+        </div>
+
+        <p class="nota-exemplo" id="nota-exemplo" hidden>
+          Estes dados são inventados, só para mostrar como funciona.
+          <button type="button" id="sair-exemplo">Sair do exemplo</button>
+        </p>
+
+        <p id="vazio">Nada salvo ainda. Calcule e salve uma medição para começar o gráfico.</p>
+        <svg id="grafico" role="img" hidden></svg>
+
+        <div id="area-tabela" hidden>
+          <table>
+            <thead>
+              <tr><th>Data</th><th>Peso</th><th>IMC</th><th>Gordura</th><th><span class="escondido">Apagar</span></th></tr>
+            </thead>
+            <tbody id="tabela"></tbody>
+          </table>
+          <div class="acoes" id="acoes">
+            <button type="button" id="baixar">Baixar planilha (CSV)</button>
+            <button type="button" id="limpar">Apagar tudo</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- O QUE CADA FAIXA PODE CAUSAR -->
+    <section class="largura faixas">
+      <h2>O que o peso pode causar</h2>
+      <p>Escolha uma faixa. Risco maior não quer dizer que vai acontecer.</p>
+      <div class="faixas-botoes" id="faixas-botoes" role="group" aria-label="Faixa de peso"></div>
+      <div aria-live="polite">
+        <p class="sua-faixa" id="sua-faixa"></p>
+        <p class="faixa-resumo" id="faixa-resumo"></p>
+        <ul class="faixa-lista" id="faixa-lista"></ul>
+      </div>
+    </section>
+
+    <!-- CURIOSIDADES -->
+    <section class="curiosidades">
+      <div class="largura">
+        <h2>E se você se pesasse em outro planeta?</h2>
+        <p id="planetas-texto"></p>
+        <div class="planetas">
+          <div><span class="astro lua"></span><strong id="peso-lua"></strong>Lua</div>
+          <div><span class="astro marte"></span><strong id="peso-marte"></strong>Marte</div>
+          <div><span class="astro terra"></span><strong id="peso-terra"></strong>Terra</div>
+          <div><span class="astro jupiter"></span><strong id="peso-jupiter"></strong>Júpiter</div>
+        </div>
+        <p class="planetas-nota">O corpo é o mesmo. O que muda é a força da gravidade puxando você para a balança.</p>
+
+        <div class="fatos">
+          <article>
+            <h3>Quem criou o IMC não era médico</h3>
+            <p>A conta vem dos estudos de Adolphe Quetelet, astrônomo e matemático belga, por volta de 1830. Ele queria descrever a população, não avaliar uma pessoa.</p>
+          </article>
+          <article>
+            <h3>Cada quilo a menos vale por quatro no joelho</h3>
+            <p>Num estudo com idosos com artrose e excesso de peso, cada quilo perdido tirou cerca de 4 kg de carga do joelho a cada passo.</p>
+          </article>
+          <article>
+            <h3>Um quilo de gordura ocupa mais espaço</h3>
+            <p>A gordura é menos densa que o músculo. Por isso duas pessoas com o mesmo peso e a mesma altura podem ter corpos bem diferentes.</p>
+          </article>
+          <article>
+            <h3>Seu peso muda no mesmo dia</h3>
+            <p>Água, comida e sal mexem na balança em poucas horas. Para comparar, pese sempre no mesmo horário, de preferência ao acordar.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FÓRMULAS -->
+    <section class="largura contas">
+      <h2>De onde vêm os números</h2>
+      <dl>
+        <div>
+          <dt>IMC</dt>
+          <dd>Peso dividido pela altura ao quadrado, com as faixas da OMS. A partir dos 60 anos, usa as faixas para idosos adotadas no Brasil (22 a 27).</dd>
+        </div>
+        <div>
+          <dt>Gordura</dt>
+          <dd>Método da Marinha dos EUA, que usa altura, pescoço, cintura e, para mulheres, quadril. As faixas são do American Council on Exercise.</dd>
+        </div>
+        <div>
+          <dt>Massa magra</dt>
+          <dd>Massa magra dividida pela altura ao quadrado. A faixa adequada é de 16,7 a 19,8 para homens e de 14,6 a 16,8 para mulheres (Kyle e outros, 2003).</dd>
+        </div>
+        <div>
+          <dt>Calorias</dt>
+          <dd>Equação de Mifflin-St Jeor, multiplicada pelo nível de atividade. O déficit sugerido é de 10% a 20% do gasto, sem ficar abaixo do gasto em repouso.</dd>
+        </div>
+      </dl>
+      <p class="fontes">
+        Riscos de cada faixa:
+        <a href="https://www.cdc.gov/healthy-weight-growth/food-activity/overweight-obesity-impacts-health.html">CDC</a> e
+        <a href="https://my.clevelandclinic.org/health/diseases/underweight">Cleveland Clinic</a>.
+        Carga no joelho: <a href="https://pubmed.ncbi.nlm.nih.gov/15986358/">Messier e outros, 2005</a>.
+        História do IMC: <a href="https://pubmed.ncbi.nlm.nih.gov/17890752/">Eknoyan, 2008</a>.
+      </p>
+      <p class="cuidado">
+        São estimativas para adultos. Não valem para gestantes, e o IMC engana em
+        quem tem muito músculo. Para decidir sobre dieta ou saúde, fale com um
+        médico ou nutricionista.
+      </p>
+    </section>
+
+  </main>
+
+  <footer class="largura rodape">
+    <p>Feito por <a href="https://dev0-rick1.github.io/">Pedro Rickson</a></p>
+  </footer>
+
+</body>
+</html>
