@@ -99,14 +99,19 @@
       <div class="largura leitura">
         <p class="leitura-numero" id="leitura-numero" hidden><span>IMC</span> <strong id="imc"></strong></p>
         <p id="imc-texto">Preencha os dados e a fita mostra onde você está.</p>
+        <p class="peso-na-fita" id="peso-na-fita" hidden><strong></strong> <span></span></p>
       </div>
-      <div class="fita" aria-hidden="true">
-        <svg id="fita"></svg>
+      <div class="fita" id="fita-area" aria-hidden="true">
+        <svg id="fita" aria-hidden="true"></svg>
         <span class="ponteiro"></span>
       </div>
       <div class="largura mudancas" id="mudancas" hidden>
         <p id="menos"><strong></strong> <span></span></p>
         <p id="mais"><strong></strong> <span></span></p>
+      </div>
+      <div class="largura fita-ajuda" id="fita-ajuda" hidden>
+        <p id="fita-dica">Arraste a fita para ver outros pesos.</p>
+        <button type="button" id="voltar-peso" hidden>Voltar para o meu peso</button>
       </div>
     </section>
 

@@ -2,11 +2,15 @@ const CHAVE = "na-medida-historico";
 const PASSO = 56; // pixels de cada ponto de IMC na fita
 const FITA_INICIO = 5;
 const FITA_FIM = 80;
+// Até onde dá para arrastar a fita
+const ARRASTE_INICIO = 15;
+const ARRASTE_FIM = 50;
 
 const $ = (id) => document.getElementById(id);
 const formulario = $("formulario");
 
 let ultimo = null;
+let naFita = null; // pessoa do último cálculo e o peso que a fita mostra agora
 let dado = "peso";
 let modoExemplo = false;
 
@@ -196,12 +200,10 @@ function mostrarResultado(pessoa) {
 
   ultimo = { peso, imc, gordura };
 
-  $("leitura-numero").hidden = false;
-  $("imc").textContent = numero(imc);
-  $("imc-texto").textContent = `Faixa: ${acharFaixa(imc, faixasImc(idade))}`;
-  desenharFita(idade);
-  moverFita(imc);
-  mostrarMudancas(mudancasDeFaixa(peso, altura, idade));
+  naFita = { peso, altura, idade, imc, pesoVisto: peso };
+  desenharFita(idade, imc);
+  ligarFita(true);
+  mostrarMeuPeso();
 
   $("com-gordura").hidden = gordura === null;
   $("sem-gordura").hidden = gordura !== null;
@@ -264,6 +266,16 @@ function mostrarDeficit({ sexo, idade, peso, altura, gordura }, repouso, rotina)
   $("deficit-aviso").textContent = "Pelo IMC, seu peso já é adequado e você não precisa emagrecer.";
 }
 
+function mostrarLeitura(imc, faixa, peso, comparacao) {
+  $("imc").textContent = numero(imc);
+  $("imc-texto").textContent = `Faixa: ${faixa}`;
+  $("peso-na-fita").querySelector("strong").textContent = `${numero(peso)} kg`;
+  $("peso-na-fita").querySelector("span").textContent = `(${comparacao})`;
+  const area = $("fita-area");
+  area.setAttribute("aria-valuenow", peso);
+  area.setAttribute("aria-valuetext", `${numero(peso)} kg, ${comparacao}. IMC ${numero(imc)}, ${faixa}`);
+}
+
 function mostrarMudancas({ menos, mais }) {
   for (const [id, mudanca, texto] of [["menos", menos, "a menos"], ["mais", mais, "a mais"]]) {
     $(id).hidden = mudanca === null;
@@ -317,7 +329,7 @@ function mostrarPlanetas(peso = null) {
 }
 
 // FITA MÉTRICA
-function desenharFita(idade) {
+function desenharFita(idade, imcDaPessoa = null) {
   const x = (valor) => (valor - FITA_INICIO) * PASSO;
   const partes = [];
 
@@ -339,6 +351,13 @@ function desenharFita(idade) {
     inicio = fim;
   }
 
+  // Marca que fica no peso da pessoa enquanto a fita é arrastada
+  if (imcDaPessoa !== null) {
+    const meu = x(Math.min(imcDaPessoa, FITA_FIM));
+    partes.push(`<line class="voce" x1="${meu}" x2="${meu}" y1="0" y2="112"/>`);
+    partes.push(`<text class="voce-nome" x="${meu + 7}" y="77">você</text>`);
+  }
+
   $("fita").setAttribute("width", x(FITA_FIM) + PASSO);
   $("fita").innerHTML = partes.join("");
 }
@@ -346,6 +365,140 @@ function desenharFita(idade) {
 function moverFita(imc) {
   const valor = Math.min(Math.max(imc, FITA_INICIO), FITA_FIM);
   $("fita").style.transform = `translateX(${-(valor - FITA_INICIO) * PASSO}px)`;
+}
+
+// ARRASTAR A FITA
+
+function ligarFita(ligada) {
+  const area = $("fita-area");
+  area.classList.toggle("arrastavel", ligada);
+  $("leitura-numero").hidden = !ligada;
+  $("peso-na-fita").hidden = !ligada;
+  $("fita-ajuda").hidden = !ligada;
+
+  if (!ligada) {
+    naFita = null;
+    area.setAttribute("aria-hidden", "true");
+    for (const nome of ["role", "tabindex", "aria-label", "aria-valuemin", "aria-valuemax", "aria-valuenow", "aria-valuetext"]) {
+      area.removeAttribute(nome);
+    }
+    return;
+  }
+
+  const [minimo, maximo] = limitesDoArraste();
+  area.removeAttribute("aria-hidden");
+  area.setAttribute("role", "slider");
+  area.setAttribute("tabindex", "0");
+  area.setAttribute("aria-label", "Ver outros pesos na fita");
+  area.setAttribute("aria-valuemin", minimo);
+  area.setAttribute("aria-valuemax", maximo);
+}
+
+// Em kg. O peso da própria pessoa sempre cabe.
+function limitesDoArraste() {
+  const metros = naFita.altura / 100;
+  const emKg = (imc) => Math.round(imc * metros * metros * 10) / 10;
+  return [
+    Math.min(emKg(ARRASTE_INICIO), naFita.peso),
+    Math.max(emKg(ARRASTE_FIM), naFita.peso)
+  ];
+}
+
+function mostrarMeuPeso() {
+  const { peso, altura, idade, imc } = naFita;
+  naFita.pesoVisto = peso;
+  $("resultado").setAttribute("aria-live", "polite");
+  mostrarLeitura(imc, acharFaixa(imc, faixasImc(idade)), peso, "seu peso agora");
+  mostrarMudancas(mudancasDeFaixa(peso, altura, idade));
+  moverFita(imc);
+  $("fita-dica").hidden = false;
+  $("voltar-peso").hidden = true;
+}
+
+function verPeso(kg) {
+  const [minimo, maximo] = limitesDoArraste();
+  const visto = Math.round(Math.min(Math.max(kg, minimo), maximo) * 10) / 10;
+  const diferenca = Math.round((visto - naFita.peso) * 10) / 10;
+  if (diferenca === 0) {
+    mostrarMeuPeso();
+    return;
+  }
+
+  const { altura, idade } = naFita;
+  const faixas = faixasImc(idade);
+  const imc = calcularImc(visto, altura);
+  const faixa = acharFaixa(imc, faixas);
+  // Perto do limite, 24,97 apareceria como 25,0, que já é a outra faixa
+  const arredondado = Math.round(imc * 10) / 10;
+  const imcMostrado = acharFaixa(arredondado, faixas) === faixa ? arredondado : Math.floor(imc * 10) / 10;
+
+  naFita.pesoVisto = visto;
+  // Sem isto o leitor de tela falaria tudo a cada movimento
+  $("resultado").setAttribute("aria-live", "off");
+  mostrarLeitura(imcMostrado, faixa, visto,
+    `${numero(Math.abs(diferenca))} kg a ${diferenca < 0 ? "menos" : "mais"} que agora`);
+  mostrarLimites(limitesDaFaixa(imc, altura, idade));
+  moverFita(imc);
+  $("fita-dica").hidden = true;
+  $("voltar-peso").hidden = false;
+}
+
+function mostrarLimites([minimo, maximo]) {
+  for (const [id, kg, texto] of [["menos", minimo, "menor peso desta faixa"], ["mais", maximo, "maior peso desta faixa"]]) {
+    $(id).hidden = kg === null;
+    if (kg === null) continue;
+    $(id).querySelector("strong").textContent = `${numero(kg)} kg`;
+    $(id).querySelector("span").textContent = texto;
+  }
+}
+
+function prepararArraste() {
+  const area = $("fita-area");
+  let arraste = null;
+
+  area.addEventListener("pointerdown", (evento) => {
+    if (!naFita || arraste || evento.button !== 0) return;
+    arraste = { id: evento.pointerId, x: evento.clientX, peso: naFita.pesoVisto, andou: false };
+    area.setPointerCapture(evento.pointerId);
+  });
+
+  area.addEventListener("pointermove", (evento) => {
+    if (!naFita || !arraste || evento.pointerId !== arraste.id) return;
+    const distancia = evento.clientX - arraste.x;
+    if (!arraste.andou && Math.abs(distancia) < 4) return;
+    arraste.andou = true;
+    area.classList.add("arrastando");
+    const metros = naFita.altura / 100;
+    verPeso(arraste.peso - distancia / PASSO * metros * metros);
+  });
+
+  const soltar = (evento) => {
+    if (!arraste || evento.pointerId !== arraste.id) return;
+    arraste = null;
+    area.classList.remove("arrastando");
+  };
+  area.addEventListener("pointerup", soltar);
+  area.addEventListener("pointercancel", soltar);
+
+  area.addEventListener("keydown", (evento) => {
+    if (!naFita) return;
+    const [minimo, maximo] = limitesDoArraste();
+    const atual = naFita.pesoVisto;
+    const destino = {
+      ArrowLeft: atual - 0.5, ArrowDown: atual - 0.5,
+      ArrowRight: atual + 0.5, ArrowUp: atual + 0.5,
+      PageDown: atual - 5, PageUp: atual + 5,
+      Home: minimo, End: maximo, Escape: naFita.peso
+    }[evento.key];
+    if (destino === undefined) return;
+    evento.preventDefault();
+    verPeso(destino);
+  });
+
+  $("voltar-peso").addEventListener("click", () => {
+    mostrarMeuPeso();
+    area.focus({ preventScroll: true });
+  });
 }
 
 // HISTÓRICO
@@ -526,7 +679,7 @@ function sairDoExemplo() {
   limparErro();
   trocarSexo();
   $("resultados").hidden = true;
-  $("leitura-numero").hidden = true;
+  ligarFita(false);
   $("mudancas").hidden = true;
   faixaDaPessoa = null;
   mostrarFaixa(0);
@@ -593,6 +746,7 @@ $("data").max = hoje();
 trocarSexo();
 desenharFita(30);
 moverFita(22);
+prepararArraste();
 mostrarHistorico();
 criarBotoesDeFaixa();
 mostrarFaixa(0);

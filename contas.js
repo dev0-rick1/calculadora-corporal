@@ -72,14 +72,22 @@ function calcularRepouso(sexo, peso, altura, idade) {
   return sexo === "M" ? base + 5 : base - 161;
 }
 
-function pesoAdequado(altura, idade) {
-  const [minimo, maximo] = idade >= 60 ? [22, 27] : [18.5, 25];
+// Menor e maior peso da faixa em que o IMC está.
+// Devolve null no lado que não tem limite (a primeira e a última faixa).
+function limitesDaFaixa(imc, altura, idade) {
+  const faixas = faixasImc(idade);
+  const atual = faixas.findIndex((faixa) => imc < faixa.ate);
   const metros = altura / 100;
+  const primeiroPeso = (limite) => Math.ceil(limite * metros * metros * 10 - 0.000001);
   // O mínimo entra na faixa e o máximo já é a próxima, por isso o - 1
   return [
-    Math.ceil(minimo * metros * metros * 10 - 0.000001) / 10,
-    (Math.ceil(maximo * metros * metros * 10 - 0.000001) - 1) / 10
+    atual === 0 ? null : primeiroPeso(faixas[atual - 1].ate) / 10,
+    atual === faixas.length - 1 ? null : (primeiroPeso(faixas[atual].ate) - 1) / 10
   ];
+}
+
+function pesoAdequado(altura, idade) {
+  return limitesDaFaixa(faixasImc(idade)[0].ate, altura, idade);
 }
 
 // Quantos kg faltam para mudar de faixa no IMC, para baixo e para cima.

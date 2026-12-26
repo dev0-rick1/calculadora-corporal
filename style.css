@@ -281,6 +281,64 @@ form :focus-visible {
   font-weight: 600;
 }
 
+#fita .voce {
+  stroke: var(--uva);
+  stroke-width: 3;
+  stroke-dasharray: 6 5;
+}
+
+#fita .voce-nome {
+  fill: var(--uva);
+  stroke: var(--fita);
+  stroke-width: 4;
+  paint-order: stroke;
+  font-size: 15px;
+  text-anchor: start;
+}
+
+.peso-na-fita {
+  font-size: 1.2rem;
+}
+
+/* pan-y: o dedo de lado move a fita e para cima ou para baixo rola a página */
+.arrastavel {
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.arrastavel:focus-visible {
+  outline-offset: -4px;
+}
+
+.arrastando {
+  cursor: grabbing;
+}
+
+.arrastando #fita {
+  transition: none;
+}
+
+.fita-ajuda {
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  margin-top: 0.75rem;
+  color: var(--suave);
+  text-align: center;
+}
+
+.fita-ajuda button {
+  min-height: 2.75rem;
+  border: 0;
+  background: none;
+  color: var(--uva);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 .ponteiro {
   position: absolute;
   top: 0;
